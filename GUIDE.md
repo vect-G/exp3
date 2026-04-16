@@ -1,56 +1,56 @@
 # 实验3 上课操作指南
 
-这份文档是给你上课和上机时直接照着走的版本，尽量写成“少想一步、少踩一个坑”。
+本文档面向课堂演示、上机操作和环境部署，整理了实验 3 的目标、命令和常见问题，便于多人协作和统一执行。
 
 ---
 
-## 1. 这次实验到底要完成什么
+## 1. 实验目标
 
-本次 `exp3` 的主题是：
+本次 `exp3` 的主题为：
 
-让 `UR3` 机械臂在 `MoveIt2` 中完成运动规划，并进一步加入障碍物，实现可见的避障动作。
+在 `MoveIt2` 中完成 `UR3` 机械臂的运动规划，并进一步加入障碍物，实现可见的避障动作。
 
-按照老师 PDF，本次实验有 4 个任务：
+按照课件要求，本次实验包含 4 个任务：
 
-1. 任务一：用 MoveIt2 的 UI 拖动机械臂并执行规划
-2. 任务二：用 Python 接口给定目标位姿并执行规划
+1. 任务一：使用 `MoveIt2` 的 UI 拖动机械臂并执行规划
+2. 任务二：使用 Python 接口给定目标位姿并执行规划
 3. 任务三：发布一个障碍物，同时用 `Marker` 在 RViz 中可视化
-4. 任务四：把障碍物整合进任务二的代码，让机械臂明显绕开障碍物
+4. 任务四：将障碍物整合进任务二的规划流程，使机械臂明显绕开障碍物
 
 ---
 
-## 2. 你现在手里有哪些关键文件
+## 2. 关键文件
 
 - `exp3-planning-2026春.pdf`
-  - 老师这周的实验要求
+  - 本周实验要求原文
 - `pymoveit2-master/examples/ex_pose_goal.py`
-  - 我已经改成了 `UR3` 版本，负责任务二和任务四
+  - 已调整为 `UR3` 版本，负责任务二和任务四
 - `pymoveit2-master/examples/ex_collision_primitive.py`
-  - 我已经补上了 `Marker` 发布，负责任务三
+  - 已补充 `Marker` 发布逻辑，负责任务三
 - `pymoveit2-master/package.xml`
-  - 已补 `tf2_ros` 和 `visualization_msgs` 依赖
+  - 已补充 `tf2_ros` 和 `visualization_msgs` 依赖
 - `README_exp3.md`
   - 简版说明
 
 ---
 
-## 3. 先把代码发到 Ubuntu
+## 3. 传输到 Ubuntu
 
-最省事的方法是直接把整个 `exp3` 目录传过去。
+建议先将整个 `exp3` 目录传到实验室 Ubuntu 主机，再在 Ubuntu 上建立 ROS 2 工作空间并编译。
 
-### 3.1 在你现在这台机器上
+### 3.1 在当前电脑上执行
 
-如果你和 Ubuntu 能互相连通，可以直接：
+如果当前电脑与 Ubuntu 主机可直接连通，可使用：
 
 ```bash
 scp -r "/Users/guotong/Documents/third_spring/intelligent operation/experiment/exp3" username@ubuntu_ip:~/
 ```
 
-如果你更习惯 U 盘或网盘，也可以手动拷贝整个 `exp3` 目录。
+如果通过 U 盘、网盘或其他方式传输，也建议保留完整 `exp3` 目录结构。
 
 ### 3.2 在 Ubuntu 上整理工作空间
 
-下面假设你把目录放到了 `~/exp3`。
+下面假设目录已放置在 `~/exp3`。
 
 ```bash
 mkdir -p ~/exp3_ws/src
@@ -66,36 +66,39 @@ colcon build --packages-select pymoveit2
 source install/setup.bash
 ```
 
-如果你的机器以前已经做过 `rosdep init`，那一行报“already initialized”可以直接忽略。
+说明：
 
-如果你之前已经在 `src` 里放过别的 `pymoveit2`，建议先删掉旧版本，避免混用。
-
----
-
-## 4. 上课前的最小检查
-
-正式做实验前，先确认下面几件事：
-
-1. 机器人和电脑网络能通
-2. 机械臂已经上电
-3. 示教器里可以进入 `External Control`
-4. Ubuntu 里已经 `source /opt/ros/humble/setup.bash`
-5. Ubuntu 里已经 `source ~/exp3_ws/install/setup.bash`
+- 如果系统已执行过 `rosdep init`，报出 `already initialized` 可直接忽略。
+- 如果 `src` 中已有其他版本的 `pymoveit2`，建议先移除旧版本，避免混用。
 
 ---
 
-## 5. 建议你上课时开 3 个终端
+## 4. 上课前检查项
+
+正式开始实验前，建议确认以下条件：
+
+1. 机器人与控制电脑网络连通
+2. 机械臂已上电
+3. 示教器已进入 `External Control`
+4. Ubuntu 已执行 `source /opt/ros/humble/setup.bash`
+5. Ubuntu 已执行 `source ~/exp3_ws/install/setup.bash`
+
+---
+
+## 5. 建议终端分工
+
+建议课堂演示或上机时同时开启 3 个终端。
 
 ### 终端 A：机器人驱动
 
-先试老师原始写法：
+优先尝试课件中的写法：
 
 ```bash
 source /opt/ros/humble/setup.bash
 ros2 launch ur_robot_driver ur3.launch.py robot_ip:=192.168.56.3
 ```
 
-如果你的 Ubuntu 里没有 `ur3.launch.py`，那就用实验2更常见的写法：
+如果 Ubuntu 环境中没有 `ur3.launch.py`，可改用：
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -110,10 +113,10 @@ source ~/exp3_ws/install/setup.bash
 ros2 launch ur_moveit_config ur_moveit.launch.py ur_type:=ur3
 ```
 
-注意：
+说明：
 
-- 这一步通常会把 RViz 一起打开
-- 如果机械臂没有进入 `External Control`，后面规划能出但执行可能不动
+- 该命令通常会同时打开 RViz。
+- 如果机械臂未进入 `External Control`，则可能出现“可以规划但无法执行”的情况。
 
 ### 终端 C：运行实验脚本
 
@@ -125,36 +128,34 @@ ros2 run pymoveit2 ex_pose_goal.py
 
 ---
 
-## 6. 任务一怎么做
+## 6. 任务一：UI 规划
 
-任务一是纯 UI 操作，目标是先确认 MoveIt2 正常。
+任务一为纯 UI 操作，目的是先确认 `MoveIt2` 和 RViz 工作正常。
 
-操作顺序：
+推荐操作顺序：
 
 1. 打开终端 A 和终端 B
-2. 等 RViz 出来
-3. 在 RViz 中找到 MotionPlanning 面板
-4. 拖动末端交互球或者关节滑条
+2. 等待 RViz 启动完成
+3. 在 RViz 中找到 `MotionPlanning` 面板
+4. 拖动末端交互球或调整关节滑条
 5. 点击 `Plan`
-6. 确认轨迹正常后点击 `Execute`
+6. 确认轨迹合理后点击 `Execute`
 
 验收重点：
 
-- 能看到 UR3 模型
-- 能成功规划出轨迹
-- 执行后真机确实跟着动
+- 可以看到 `UR3` 模型
+- 可以成功规划出轨迹
+- 执行后真机能够跟随动作
 
 ---
 
-## 7. 任务二怎么做
+## 7. 任务二：目标位姿规划
 
-任务二对应的是：
+任务二要求给定目标位置和四元数姿态，并通过 Python 接口完成运动规划。
 
-给定目标位置和四元数姿态，用 Python 接口做运动规划。
+当前 `ex_pose_goal.py` 已调整为 `UR3` 版本，并预设了适用于本实验的目标位姿和速度参数。
 
-我已经把 `ex_pose_goal.py` 改成了 `UR3` 版本，默认目标位姿和速度参数都已经准备好了。
-
-### 7.1 直接跑默认版本
+### 7.1 直接运行默认版本
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -162,7 +163,7 @@ source ~/exp3_ws/install/setup.bash
 ros2 run pymoveit2 ex_pose_goal.py --ros-args -p cartesian:=true
 ```
 
-### 7.2 想自己换目标位姿
+### 7.2 自定义目标位姿
 
 ```bash
 ros2 run pymoveit2 ex_pose_goal.py --ros-args \
@@ -171,24 +172,22 @@ ros2 run pymoveit2 ex_pose_goal.py --ros-args \
   -p cartesian:=true
 ```
 
-说明：
+参数说明：
 
-- `position` 是目标位置 `[x, y, z]`
-- `quat_xyzw` 是目标四元数 `[x, y, z, w]`
-- 任务二默认建议保留 `cartesian:=true`，这样和老师要求一致
+- `position`：目标位置 `[x, y, z]`
+- `quat_xyzw`：目标四元数 `[x, y, z, w]`
+- `cartesian:=true`：任务二建议保留，以便与课件要求保持一致
 
 ---
 
-## 8. 任务三怎么做
+## 8. 任务三：障碍物与 Marker 可视化
 
-任务三要求：
+任务三要求在起点和终点之间放置障碍物，并使用 `Marker` 在 RViz 中显示。
 
-在起点和终点之间放一个障碍物，并发布 `Marker` 让 RViz 能看见。
+当前 `ex_collision_primitive.py` 已包含两类功能：
 
-我已经把 `ex_collision_primitive.py` 改好了，它现在会做两件事：
-
-1. 向 MoveIt2 的规划场景发布障碍物
-2. 向 RViz 额外发布 `/exp3/obstacle_marker`
+1. 向 `MoveIt2` 规划场景发布障碍物
+2. 向 RViz 发布 `/exp3/obstacle_marker`
 
 ### 8.1 运行命令
 
@@ -198,15 +197,15 @@ source ~/exp3_ws/install/setup.bash
 ros2 run pymoveit2 ex_collision_primitive.py
 ```
 
-### 8.2 RViz 里要做的事
+### 8.2 RViz 需要确认的内容
 
-如果 RViz 里还没看到 Marker，就手动添加一个显示项：
+如果 RViz 中尚未显示 Marker，可手动添加：
 
-1. `Add`
+1. 点击 `Add`
 2. 选择 `Marker`
-3. 把 topic 设成 `/exp3/obstacle_marker`
+3. 将 topic 设置为 `/exp3/obstacle_marker`
 
-### 8.3 如果想手动改障碍物尺寸或位置
+### 8.3 手动修改障碍物尺寸或位置
 
 ```bash
 ros2 run pymoveit2 ex_collision_primitive.py --ros-args \
@@ -214,9 +213,9 @@ ros2 run pymoveit2 ex_collision_primitive.py --ros-args \
   -p dimensions:="[0.12, 0.10, 0.24]"
 ```
 
-默认情况下，脚本会优先尝试自动读取当前末端位置，并把障碍物放到“当前末端位置”和“目标位置”的中间。
+默认情况下，脚本会优先尝试读取当前末端位置，并将障碍物放置在“当前末端位置”和“目标位置”的中间区域。
 
-如果你不想自动放置，可以关掉：
+如果需要关闭自动放置，可使用：
 
 ```bash
 ros2 run pymoveit2 ex_collision_primitive.py --ros-args \
@@ -224,7 +223,7 @@ ros2 run pymoveit2 ex_collision_primitive.py --ros-args \
   -p position:="[0.24, -0.10, 0.20]"
 ```
 
-如果要删除障碍物：
+如果需要删除障碍物，可使用：
 
 ```bash
 ros2 run pymoveit2 ex_collision_primitive.py --ros-args -p action:="remove"
@@ -232,15 +231,15 @@ ros2 run pymoveit2 ex_collision_primitive.py --ros-args -p action:="remove"
 
 ---
 
-## 9. 任务四怎么做
+## 9. 任务四：带障碍物的规划避障
 
-任务四是本次实验最重要的一步：
+任务四是本次实验的核心内容：
 
-把障碍物整合到任务二的规划里，让机械臂出现明显绕障动作。
+将障碍物整合进任务二的规划流程，使机械臂产生明显的绕障动作。
 
-我已经把这部分逻辑并进 `ex_pose_goal.py` 了，所以你只要打开 `obstacle_enabled` 即可。
+当前这部分逻辑已整合到 `ex_pose_goal.py` 中，只需打开 `obstacle_enabled` 参数即可。
 
-### 9.1 直接跑避障版本
+### 9.1 直接运行避障版本
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -248,23 +247,23 @@ source ~/exp3_ws/install/setup.bash
 ros2 run pymoveit2 ex_pose_goal.py --ros-args -p obstacle_enabled:=true
 ```
 
-### 9.2 这一步为什么能看到绕障
+### 9.2 避障动作的实现逻辑
 
-脚本会先：
+脚本执行时会依次完成：
 
 1. 读取当前末端位置
-2. 按当前末端和目标点的中点自动放一个障碍物
-3. 把障碍物同时发布到规划场景和 Marker 话题
-4. 再调用规划器去做目标位姿规划
+2. 按当前末端与目标点的中点自动放置障碍物
+3. 将障碍物同时发布到规划场景和 Marker 话题
+4. 调用规划器完成目标位姿规划
 
-为了让“绕开障碍”更明显，脚本在 `obstacle_enabled:=true` 时会自动不用直线笛卡尔规划，而改用常规采样规划器。
+为便于在课堂中更明显地看到避障动作，脚本在 `obstacle_enabled:=true` 时会自动关闭直线笛卡尔规划，改为常规采样规划器。
 
-这是故意设计的：
+这样设计的原因是：
 
 - 纯笛卡尔直线规划更适合任务二
-- 带障碍物时，常规规划器更容易绕开障碍并明显展示避障动作
+- 带障碍物时，常规规划器更容易生成明显的绕障轨迹
 
-### 9.3 如果你想把障碍改大一点
+### 9.3 调整障碍物尺寸
 
 ```bash
 ros2 run pymoveit2 ex_pose_goal.py --ros-args \
@@ -274,51 +273,51 @@ ros2 run pymoveit2 ex_pose_goal.py --ros-args \
 
 ---
 
-## 10. 我建议你课堂演示的顺序
+## 10. 建议的课堂演示顺序
 
-按这个顺序最稳：
+建议按以下顺序推进，稳定性较高：
 
 1. 先演示任务一
-   - 证明 MoveIt2 和 UR3 通了
+   - 验证 `MoveIt2` 与 `UR3` 通信正常
 2. 再演示任务二
-   - 证明 Python 接口能控制机械臂到目标位姿
+   - 验证 Python 接口可驱动机械臂到达目标位姿
 3. 再演示任务三
-   - 证明障碍物不仅进了规划场景，还能在 RViz 被看见
+   - 验证障碍物已进入规划场景，并可在 RViz 中显示
 4. 最后演示任务四
-   - 证明机械臂不是直冲过去，而是会绕开障碍
+   - 验证机械臂会明显绕开障碍物
 
 ---
 
-## 11. 上课时最容易卡住的地方
+## 11. 常见问题
 
-### 11.1 MoveIt 能规划，但真机不动
+### 11.1 可以规划，但真机不动
 
 常见原因：
 
-- 没进 `External Control`
-- 驱动终端没正常启动
-- 控制程序被急停或保护停止挡住了
+- 未进入 `External Control`
+- 驱动终端未正常启动
+- 机械臂处于急停或保护停止状态
 
 ### 11.2 看不到 Marker
 
-先检查：
+建议依次检查：
 
-1. RViz 里有没有添加 `Marker` 显示
-2. topic 是否设成 `/exp3/obstacle_marker`
-3. Fixed Frame 是否和 MoveIt 当前使用的基坐标一致
+1. RViz 中是否已添加 `Marker` 显示项
+2. topic 是否设置为 `/exp3/obstacle_marker`
+3. `Fixed Frame` 是否与 `MoveIt` 当前使用的基坐标一致
 
-### 11.3 任务四没有明显避障
+### 11.3 任务四避障不明显
 
-可以这样处理：
+可尝试以下方式增强效果：
 
-1. 先让机器人回到一个更靠后的初始姿态
-2. 把目标点放得更靠前一点
-3. 把 `obstacle_dimensions` 调大一点
-4. 不要强行加 `cartesian:=true`
+1. 将机器人放回更靠后的初始姿态
+2. 将目标点设置得更靠前
+3. 适当调大 `obstacle_dimensions`
+4. 不要强制加 `cartesian:=true`
 
-### 11.4 运行脚本报找不到包
+### 11.4 运行脚本时报包找不到
 
-通常就是忘了：
+通常是因为尚未执行：
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -327,7 +326,7 @@ source ~/exp3_ws/install/setup.bash
 
 ---
 
-## 12. 给你一个最省心的演示命令清单
+## 12. 演示命令速查
 
 ### 驱动
 
@@ -335,7 +334,7 @@ source ~/exp3_ws/install/setup.bash
 ros2 launch ur_robot_driver ur3.launch.py robot_ip:=192.168.56.3
 ```
 
-如果上面不行：
+如果上面不可用：
 
 ```bash
 ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur3 robot_ip:=192.168.56.3
@@ -367,8 +366,13 @@ ros2 run pymoveit2 ex_pose_goal.py --ros-args -p obstacle_enabled:=true
 
 ---
 
-## 13. 最后一句
+## 13. 最终提醒
 
-如果你上课前只来得及记一件事，就记这个顺序：
+课堂执行时，建议始终遵循以下顺序：
 
-先开驱动，再开 MoveIt，再跑脚本；任务二看“能不能到目标位姿”，任务四看“是不是绕开了障碍物”。
+先启动驱动，再启动 `MoveIt2`，最后运行脚本。
+
+其中：
+
+- 任务二重点关注“能否到达目标位姿”
+- 任务四重点关注“是否出现明显的避障动作”
